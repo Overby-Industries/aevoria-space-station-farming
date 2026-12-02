@@ -50,6 +50,7 @@ const EARTH_RADIUS := 22.0
 const SlotButtons = preload("res://scripts/slot_buttons.gd")
 const CrewVoice = preload("res://scripts/crew_voice.gd")
 const ColonyUI = preload("res://scripts/colony_ui.gd")
+const CropPicker = preload("res://scripts/crop_picker.gd")
 const Settlement = preload("res://scripts/settlement.gd")
 const SETTLEMENT_SCENE := "res://scenes/settlement.tscn"      # the overview of the units and the sites for new ones (scripts/settlement_view.gd)
 const MAX_SITES := 4                                            # sites for greenhouses on the overview
@@ -101,7 +102,7 @@ var _sel_title: Label
 var _sel_info: Label
 var _sel_progress: ProgressBar
 var _sel_health: ProgressBar
-var _crop_picker: OptionButton
+var _crop_picker: Control                  # a CropPicker: the group, then the crop (scripts/crop_picker.gd)
 var _plant_btn: Button
 var _sow_btn: Button
 var _water_btn: Button
@@ -784,10 +785,9 @@ func _build_hud() -> void:
 	_sel_progress = _bar(rbox, Color("7bd35a"))
 	_label(rbox, "Health", 12, COL_LABEL)
 	_sel_health = _bar(rbox, COL_AMBER)
-	_crop_picker = OptionButton.new()
-	for sp in _species:
-		_crop_picker.add_item("%s (%d days)" % [sp["name"], int(sp["days_to_mature"])])
-	_crop_picker.item_selected.connect(func(i): crop_key = _species[i]["key"])
+	_crop_picker = CropPicker.new()
+	_crop_picker.setup(_species, FarmBay.get_group_list(), crop_key)
+	_crop_picker.crop_selected.connect(func(k): crop_key = k)
 	rbox.add_child(_crop_picker)
 	_plant_btn = _button(rbox, "Sow this slot", action_plant)
 	_sow_btn = _button(rbox, "Sow the whole bed", func(): action_sow_bed())

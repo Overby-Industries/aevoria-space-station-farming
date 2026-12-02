@@ -6,7 +6,7 @@ will eat. Part of the Aevoria universe (the Aevoric Commonwealth, zero-waste, et
 with a C++ GDExtension, in the same code-generated graphics style as
 [Aevoria Simulator](https://github.com/Overby-Industries/aevoria-simulator).
 
-**Status: an early start.** A bay that grows into a station of up to four greenhouses, four crops, a growth model with tests, procedural plants and props, a playable
+**Status: an early start.** A bay that grows into a station of up to four greenhouses, 29 crops in five groups, a growth model with tests, procedural plants and props, a playable
 greenhouse scene with a floating button over every crop, a crew astronaut built from modular suit components who talks you
 through the farm, a short training for new players, and a colony to feed on three difficulties that grows with the food, with a score and a leaderboard. Not a finished game. See
 [docs/DESIGN.md](docs/DESIGN.md) for what exists and what does not.
@@ -23,7 +23,7 @@ status lights.
 |---|---|
 | `core/` | The farm simulation in plain C++17, header-only, no Godot types: `species.hpp` (the crops), `plant.hpp` (growth, stress, harvest), `bay.hpp` (beds, lights, sun, water, nutrients, clock), `colony.hpp` (the colony: food, hunger, the three difficulties, the score, the people and the room to grow) |
 | `src/` | The GDExtension: `FarmBay` (the simulation as a node), `FarmShapeBuilder` (recipe to 3D shape), `FarmSkinGenerator` (recipe to texture), plus the mesh and plant geometry code |
-| `godot/` | The Godot project: `scenes/greenhouse.tscn` (the game slice), `scenes/training.tscn` (the training for new players), `scenes/showcase.tscn` (every crop at every stage), `scripts/` (including `slot_buttons.gd`, the floating buttons over the slots, `crew_voice.gd`, the crew member's voice, `training.gd`, the coach, `colony_ui.gd` and `leaderboard.gd`, the colony screens, `settlement.gd`, `settlement_view.gd` and `settlement_look.gd`, the greenhouses and the overview where new ones are built, and `astronaut.gd`, which assembles the crew member), `models/` (the Blender props as `.glb`, and the astronaut's eleven suit components in `models/astronaut/`), `tests/` |
+| `godot/` | The Godot project: `scenes/greenhouse.tscn` (the game slice), `scenes/training.tscn` (the training for new players), `scenes/showcase.tscn` (the first four crops at every stage), `scripts/` (including `slot_buttons.gd`, the floating buttons over the slots, `crew_voice.gd`, the crew member's voice, `training.gd`, the coach, `colony_ui.gd` and `leaderboard.gd`, the colony screens, `settlement.gd`, `settlement_view.gd` and `settlement_look.gd`, the greenhouses and the overview where new ones are built, and `astronaut.gd`, which assembles the crew member), `models/` (the Blender props as `.glb`, and the astronaut's eleven suit components in `models/astronaut/`), `tests/` |
 | `blender/` | `build_assets.py` builds the props in `godot/models/` from code; `build_astronaut.py` builds the suit's components in `godot/models/astronaut/` |
 | `tests/` | The C++ test suite for `core/` (CMake) |
 | `docs/` | [DESIGN.md](docs/DESIGN.md) and [GRAPHICS_GUIDE.md](docs/GRAPHICS_GUIDE.md) |
@@ -55,6 +55,10 @@ Every crop slot has a **floating button** over it that says what its plant needs
 | **Harvest** | it is ready (or overripe) |
 | **Clear** | it has died |
 
+**+** sows the crop chosen in the right-hand panel, in two steps: a kind of crop (leafy greens, roots and tubers, fruit and vegetables,
+grains and seeds, or beans, peas and lentils), then a crop of that kind, with the days it takes to ripen. There are 29, from lettuce,
+radish, tomato and potato to wheat, rice, lentils, soybeans and strawberries.
+
 You can also click a slot or a plant to select it and use the buttons in the right-hand panel (sow the slot or the whole
 bed, water, feed, harvest, clear). Right-drag orbits the camera and the wheel zooms; the buttons along the bottom set the
 speed of time. The LED bars hang more than a metre above the soil, over the top of even a full-grown tomato, so every slot can
@@ -85,7 +89,10 @@ crew eats from it every hour, and the game is won by keeping the crew fed for th
 A colony that grows nothing always fails: it eats its store, goes hungry for 14, 10 or 7 days, and then the ending comes.
 The score is worked out by the core, so it is the same however the game is played: 3 points a day the colony lasts, 0.5 for each kcal grown (every
 crop has its food energy: a potato feeds a colony far better than a lettuce), 150 for each different crop harvested, 10 a day of food in store, 1,000
-for making it, less 40 for each plant lost and 25 for each hungry day, times 1, 1.5 or 2 for the mode. The ending shows how it adds up and asks for a
+for making it, less 40 for each plant lost and 25 for each hungry day, times 1, 1.5 or 2 for the mode. On top of that the diet adds up to 40% of the food points: up to 30% for a balanced menu (each of the five food groups
+in proportion to the energy grown) and up to 10% for enough protein (30 g per 1,000 kcal, counting only potatoes, grains, beans, peas, lentils and seeds). It
+judges what the farm grew and never decides whether the colony lives: hover over the score in the bar to see the menu so far, and the ending says what
+would have scored more. The ending shows how it adds up and asks for a
 name for the **leaderboard**: the ten best runs for each mode, kept on this PC (nothing is sent anywhere). *Keep playing* carries on in the same bay
 after an ending, and *Sandbox* in the picker skips the colony altogether. The male and the female voice are the PC's own text-to-speech voices
 (Windows has David and Zira, for instance); the choice is remembered, and a PC with only one kind of voice is told so.
@@ -173,7 +180,7 @@ last number is the second of the astronaut's idle animation to freeze (11 s has 
 `shot_astronaut.gd -- astronaut.jpg 0 front,back,three_quarter`), and `shot_training.gd` photographs the training at one moment
 (the picture of the training is `shot_training.gd -- training.jpg dry`; the others are `welcome`, `sow`, `sow2`, `grow`, `harvest`,
 `select`, `ask`, `finish` and `watch`), and `shot_colony.gd` photographs the colony screens (`shot_colony.gd -- difficulty.jpg picker`; the others are `bar`,
-`ending`, `success` and `board`), and `shot_settlement.gd` photographs the overview (`shot_settlement.gd -- settlement.jpg built site=2`; the moments are `fresh`, `ready`, `select`, `built` and `full`).
+`ending`, `success` and `board`), and `shot_settlement.gd` photographs the overview (`shot_settlement.gd -- settlement.jpg built site=2`; the moments are `fresh`, `ready`, `select`, `built` and `full`). `shot_crops.gd` draws the crops on a table at five stages of life, a group at a time (`shot_crops.gd -- sheet_grains grains -43 100 7` is the grains, seen from a camera looking down 43 degrees, with plant seed 100 and seven crops to a picture; the group can also be `all` or a list of crop keys).
 
 ## Release to itch.io
 
@@ -190,6 +197,9 @@ It needs Godot 4.6.3 with its Windows export templates, SCons and MSVC (as for b
 
 Every growth time, light need and yield in `core/species.hpp` is a **design value**: a starting point inside the
 ranges used in controlled-environment growing, not a validated agronomic model. Tune them by playing. The same goes for what the colony asks of the bay, its reserves and patience, and the score (`core/colony.hpp`).
+
+The 25 crops after the first four use published figures where there are any: food energy from USDA FoodData Central, yields from
+FAOSTAT, growing times from growing guides and NASA's dwarf-crop trials, all scaled to the size of a slot. `core/species.hpp` names the sources.
 
 ## Roadmap
 
